@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlTag">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACE Cafe - Advanced Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        :root {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-black antialiased min-h-screen pb-24">
+
+    <header class="bg-black text-white p-4 shadow-md flex justify-between items-center px-6 sticky top-0 z-50">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight">⚙️ ACE Advanced Dashboard</h1>
+            <p class="text-xs text-zinc-400">Manage Categories and Items seamlessly</p>
+        </div>
+        <button onclick="toggleDashboardLang()" id="langBtn"
+            class="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-700 cursor-pointer">
+            العربية
+        </button>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- العمود الأول: إدارة القوائم الرئيسية (Categories) -->
+        <div class="flex flex-col gap-6 lg:col-span-1">
+            <div class="bg-white rounded-2xl p-5 border-2 border-zinc-100 shadow-xs">
+                <h2 id="catFormTitle" class="text-base font-bold mb-3 flex items-center gap-2 text-zinc-800">
+                    <i class="fas fa-folder-plus"></i> Add Main Category
+                </h2>
+                <form id="categoryForm" class="flex flex-col gap-3 text-xs">
+                    <input type="hidden" id="isCatEditing" value="false">
+                    <!-- حقل مخفي لحفظ الترتيب الحالي تلقائياً -->
+                    <input type="hidden" id="catOrder" value="0">
+
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">Category ID (English - e.g.
+                            milkshake)</label>
+                        <input type="text" id="catId" placeholder="e.g. iced_coffee"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2 focus:outline-hidden focus:border-black"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">Name (English)</label>
+                        <input type="text" id="catNameEn" placeholder="e.g. Iced Coffee"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2 focus:outline-hidden focus:border-black"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">الاسم (بالعربية)</label>
+                        <input type="text" id="catNameAr" placeholder="مثال: قهوة مثلجة"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2 focus:outline-hidden focus:border-black"
+                            required>
+                    </div>
+                    <button type="submit" id="catSaveBtn"
+                        class="w-full bg-black text-white py-2 rounded-lg font-bold hover:bg-zinc-900 cursor-pointer transition-colors">
+                        Save Category
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border-2 border-zinc-100 shadow-xs max-h-120 overflow-y-auto">
+                <h3 class="text-sm font-bold mb-3 text-zinc-700"><i class="fas fa-folder-open"></i> Categories Position
+                    Manager</h3>
+                <div id="categoriesListContainer" class="flex flex-col gap-2"></div>
+            </div>
+        </div>
+
+        <!-- العمود الثاني والثالث: إدارة المنتجات (Items) -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+
+            <div class="bg-white rounded-2xl p-6 border-2 border-zinc-100 shadow-xs">
+                <h2 id="formTitle" class="text-base font-bold mb-4 flex items-center gap-2 text-zinc-800">
+                    <i class="fas fa-plus-circle"></i> Add New Menu Item
+                </h2>
+                <form id="productForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <input type="hidden" id="editingId" value="">
+                    <!-- حقل مخفي لحفظ ترتيب الصنف تلقائياً -->
+                    <input type="hidden" id="itemOrder" value="0">
+
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">Name (English)</label>
+                        <input type="text" id="itemNameEn" placeholder="e.g. Pistachio Latte"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2.5 focus:outline-hidden focus:border-black"
+                            required>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">الاسم (بالعربية)</label>
+                        <input type="text" id="itemNameAr" placeholder="مثال: بستاشيو لاتيه"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2.5 focus:outline-hidden focus:border-black"
+                            required>
+                    </div>
+
+                    <div class="md:col-span-2 grid grid-cols-4 gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
+                        <div class="col-span-4 font-bold text-zinc-700 mb-1"><i class="fas fa-tags"></i> Prices & Sizes
+                        </div>
+                        <div>
+                            <label class="block font-medium text-zinc-500 mb-0.5">Standard Price</label>
+                            <input type="number" id="itemPrice" placeholder="Normal"
+                                class="w-full border-2 border-zinc-100 bg-white rounded-lg p-2 focus:outline-hidden focus:border-black">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-zinc-500 mb-0.5">Small Price (s)</label>
+                            <input type="number" id="priceSmall" placeholder="Small"
+                                class="w-full border-2 border-zinc-100 bg-white rounded-lg p-2 focus:outline-hidden focus:border-black">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-zinc-500 mb-0.5">Medium Price (m)</label>
+                            <input type="number" id="priceMedium" placeholder="Medium"
+                                class="w-full border-2 border-zinc-100 bg-white rounded-lg p-2 focus:outline-hidden focus:border-black">
+                        </div>
+                        <div>
+                            <label class="block font-medium text-zinc-500 mb-0.5">Large Price (l)</label>
+                            <input type="number" id="priceLarge" placeholder="Large"
+                                class="w-full border-2 border-zinc-100 bg-white rounded-lg p-2 focus:outline-hidden focus:border-black">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">Belongs to Category</label>
+                        <select id="itemCategorySelect"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2.5 bg-white focus:outline-hidden focus:border-black"
+                            required></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-zinc-600">Badge Tag</label>
+                        <select id="itemBadge"
+                            class="w-full border-2 border-zinc-100 rounded-lg p-2.5 bg-white focus:outline-hidden focus:border-black">
+                            <option value="">None</option>
+                            <option value="best">🔥 Best Seller</option>
+                            <option value="new">✨ New</option>
+                        </select>
+                    </div>
+                    <div
+                        class="flex items-center gap-4 border-2 border-dashed border-zinc-100 rounded-lg px-4 py-2.5 md:col-span-2">
+                        <label class="flex items-center gap-2 cursor-pointer font-semibold text-zinc-700">
+                            <input type="checkbox" id="isSugarFree" class="w-4 h-4 accent-black"> 🚫 Sugar-Free
+                        </label>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit" id="saveBtn"
+                            class="w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-zinc-900 transition-colors cursor-pointer text-sm">
+                            Save Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border-2 border-zinc-100 shadow-xs overflow-hidden">
+                <h2 class="text-base font-bold mb-4 flex items-center gap-2 text-zinc-800">
+                    <i class="fas fa-mug-hot"></i> Menu Items List (Move Items Live)
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-zinc-200 text-zinc-500 font-semibold bg-zinc-50/50">
+                                <th class="p-3 w-20 text-center">Move</th>
+                                <th class="p-3">Item Details</th>
+                                <th class="p-3">Category ID</th>
+                                <th class="p-3">Price</th>
+                                <th class="p-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTableBody">
+                            <tr>
+                                <td colspan="5" class="p-4 text-center text-gray-400">Loading items...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDnMvSH_dNzIcf-AZ4GPOaRWgIAuiwKTeU",
+            authDomain: "qr-menu-ace.firebaseapp.com",
+            projectId: "qr-menu-ace",
+            storageBucket: "qr-menu-ace.firebasestorage.app",
+            messagingSenderId: "1020352812127",
+            appId: "1:1020352812127:web:a318f7f0dea198510637ea",
+            measurementId: "G-F9L0S034W4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const categoriesCollection = collection(db, "cafes", "ace", "categories");
+        const itemsCollection = collection(db, "cafes", "ace", "items");
+
+        const categoryForm = document.getElementById('categoryForm');
+        const categoriesListContainer = document.getElementById('categoriesListContainer');
+        const itemCategorySelect = document.getElementById('itemCategorySelect');
+        const catSaveBtn = document.getElementById('catSaveBtn');
+        const catFormTitle = document.getElementById('catFormTitle');
+        const isCatEditingInput = document.getElementById('isCatEditing');
+        const catIdInput = document.getElementById('catId');
+
+        const productForm = document.getElementById('productForm');
+        const tableBody = document.getElementById('dashboardTableBody');
+        const saveBtn = document.getElementById('saveBtn');
+        const editingIdInput = document.getElementById('editingId');
+        const formTitle = document.getElementById('formTitle');
+
+        let globalCategories = [];
+        let globalItems = [];
+
+        // ------------------------------------------
+        // 1. إدارة القوائم والترتيب بالأسهم التنازلية
+        // ------------------------------------------
+        onSnapshot(categoriesCollection, (snapshot) => {
+            globalCategories = [];
+            snapshot.forEach(doc => globalCategories.push({ id: doc.id, ...doc.data() }));
+            globalCategories.sort((a, b) => (b.order || 0) - (a.order || 0));
+
+            categoriesListContainer.innerHTML = '';
+            itemCategorySelect.innerHTML = '';
+
+            if (globalCategories.length === 0) {
+                categoriesListContainer.innerHTML = `<p class="text-center text-gray-400 py-2">No categories.</p>`;
+                itemCategorySelect.innerHTML = `<option value="">Create a category first</option>`;
+                return;
+            }
+
+            globalCategories.forEach((cat, index) => {
+                const catRow = `
+                    <div class="flex justify-between items-center bg-zinc-50 p-2.5 rounded-xl border border-zinc-100">
+                        <div class="min-w-0">
+                            <p class="font-bold text-zinc-900 truncate">${cat.name_en || cat.id}</p>
+                            <p class="text-[10px] text-zinc-400 truncate">${cat.name_ar || ''}</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <!-- أسهم تحريك الترتيب التنازلي -->
+                            <button onclick="moveCategoryUp(${index})" class="bg-white hover:bg-zinc-200 border border-zinc-200 p-1 rounded-md text-xs cursor-pointer">🔼</button>
+                            <button onclick="moveCategoryDown(${index})" class="bg-white hover:bg-zinc-200 border border-zinc-200 p-1 rounded-md text-xs cursor-pointer">🔽</button>
+                            <button onclick="editCategory('${cat.id}', '${cat.name_en || ''}', '${cat.name_ar || ''}', ${cat.order || 0}, '${cat.icon || 'fa-coffee'}')" class="text-zinc-600 hover:bg-zinc-200 p-1.5 rounded-lg transition-colors cursor-pointer ml-1"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteCategory('${cat.id}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition-colors cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+                categoriesListContainer.innerHTML += catRow;
+
+                const option = `<option value="${cat.id}">${cat.name_en || cat.id} / ${cat.name_ar || ''}</option>`;
+                itemCategorySelect.innerHTML += option;
+            });
+        });
+
+        categoryForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const idInput = catIdInput.value.trim().toLowerCase();
+            const currentOrder = parseInt(document.getElementById('catOrder').value) || 0;
+
+            const catData = {
+                name_en: document.getElementById('catNameEn').value.trim(),
+                name_ar: document.getElementById('catNameAr').value.trim(),
+                order: currentOrder,
+                icon: document.getElementById('catIcon').value.trim() || "fa-coffee"
+            };
+
+            try {
+                if (isCatEditingInput.value === "true") {
+                    const docRef = doc(db, "cafes", "ace", "categories", idInput);
+                    await updateDoc(docRef, catData);
+                    alert("Category Updated Successfully! ✏️");
+                    isCatEditingInput.value = "false";
+                    catIdInput.disabled = false;
+                    catSaveBtn.innerText = "Save Category";
+                    catFormTitle.innerHTML = `<i class="fas fa-folder-plus"></i> Add Main Category`;
+                } else {
+                    // إذا كان جديد، بنمنحه رقم ترتيب أعلى من أكبر رقم موجود بواحد عشان يركب فوق خالص
+                    const maxOrder = globalCategories.length > 0 ? Math.max(...globalCategories.map(c => c.order || 0)) : 0;
+                    catData.order = maxOrder + 1;
+                    await setDoc(doc(db, "cafes", "ace", "categories", idInput), catData);
+                    alert("Category Saved Successfully! 📁");
+                }
+                categoryForm.reset();
+                document.getElementById('catOrder').value = 0;
+            } catch (error) {
+                console.error(error);
+                alert("Error saving category.");
+            }
+        });
+
+        // دوال نقل القوائم للتحكم التنازلي بالأسهم
+        window.moveCategoryUp = async (index) => {
+            if (index === 0) return; // هو فوق بالفعل
+            const currentCat = globalCategories[index];
+            const upperCat = globalCategories[index - 1];
+
+            // تبديل قيم الـ order في الفايربيز
+            const tempOrder = currentCat.order || 0;
+            await updateDoc(doc(db, "cafes", "ace", "categories", currentCat.id), { order: upperCat.order || 0 });
+            await updateDoc(doc(db, "cafes", "ace", "categories", upperCat.id), { order: tempOrder });
+        };
+
+        window.moveCategoryDown = async (index) => {
+            if (index === globalCategories.length - 1) return; // هو تحت بالفعل
+            const currentCat = globalCategories[index];
+            const lowerCat = globalCategories[index + 1];
+
+            const tempOrder = currentCat.order || 0;
+            await updateDoc(doc(db, "cafes", "ace", "categories", currentCat.id), { order: lowerCat.order || 0 });
+            await updateDoc(doc(db, "cafes", "ace", "categories", lowerCat.id), { order: tempOrder });
+        };
+
+        window.editCategory = (id, nameEn, nameAr, order, icon) => {
+            isCatEditingInput.value = "true";
+            catIdInput.value = id;
+            catIdInput.disabled = true;
+            document.getElementById('catNameEn').value = nameEn;
+            document.getElementById('catNameAr').value = nameAr;
+            document.getElementById('catOrder').value = order;
+            document.getElementById('catIcon').value = icon;
+            catSaveBtn.innerText = "Update Category";
+            catFormTitle.innerHTML = `<i class="fas fa-edit"></i> Edit Category: ${id}`;
+        };
+
+        window.deleteCategory = async (id) => {
+            if (confirm(`Delete category "${id}"?`)) {
+                await deleteDoc(doc(db, "cafes", "ace", "categories", id));
+            }
+        };
+
+        // ------------------------------------------
+        // 2. إدارة الأصناف والترتيب بالأسهم التنازلية
+        // ------------------------------------------
+        onSnapshot(itemsCollection, (snapshot) => {
+            globalItems = [];
+            snapshot.forEach(doc => globalItems.push({ id: doc.id, ...doc.data() }));
+            globalItems.sort((a, b) => (b.order || 0) - (a.order || 0));
+
+            tableBody.innerHTML = '';
+            if (globalItems.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">No items found.</td></tr>`;
+                return;
+            }
+
+            globalItems.forEach((item, index) => {
+                let itemPrice = 0;
+                if (item.prices && typeof item.prices === 'object') {
+                    itemPrice = item.prices.price || item.prices.m || item.prices.l || item.prices.s || 0;
+                } else if (item.price) {
+                    itemPrice = item.price;
+                }
+
+                const row = `
+                    <tr class="border-b border-zinc-100 hover:bg-zinc-50/50 transition-colors">
+                        <td class="p-3 text-center flex gap-1 justify-center">
+                            <button onclick="moveItemUp(${index})" class="bg-white border border-zinc-200 px-1 py-0.5 rounded-md text-xs cursor-pointer">🔼</button>
+                            <button onclick="moveItemDown(${index})" class="bg-white border border-zinc-200 px-1 py-0.5 rounded-md text-xs cursor-pointer">🔽</button>
+                        </td>
+                        <td class="p-3 font-medium">
+                            <span class="text-zinc-900 font-semibold">${item.name_en || 'No Name'}</span>
+                            <br><span class="text-[10px] text-gray-400">${item.name_ar || ''}</span>
+                        </td>
+                        <td class="p-3 text-zinc-500 font-mono text-[11px]">${item.categoryId || 'None'}</td>
+                        <td class="p-3 font-bold text-zinc-900">${itemPrice} EGP</td>
+                        <td class="p-3 flex justify-center gap-1.5">
+                            <button onclick="editItem('${item.id}', '${item.name_en || ''}', '${item.name_ar || ''}', ${itemPrice}, '${item.categoryId || ''}', ${item.isSugarFree || false}, '${item.badge || ''}', ${item.order || 0})" class="bg-zinc-100 text-black px-2.5 py-1.5 rounded-lg hover:bg-zinc-200 text-xs font-semibold cursor-pointer"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteItem('${item.id}')" class="bg-red-50 text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-red-100 text-xs font-semibold cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        });
+
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const pNormal = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const pSmall = parseFloat(document.getElementById('priceSmall').value) || 0;
+            const pMedium = parseFloat(document.getElementById('priceMedium').value) || 0;
+            const pLarge = parseFloat(document.getElementById('priceLarge').value) || 0;
+            const currentItemOrder = parseInt(document.getElementById('itemOrder').value) || 0;
+
+            let pricesMap = {};
+            if (pSmall) pricesMap.s = pSmall;
+            if (pMedium) pricesMap.m = pMedium;
+            if (pLarge) pricesMap.l = pLarge;
+            if (pNormal || Object.keys(pricesMap).length === 0) pricesMap.price = pNormal;
+
+            const itemData = {
+                name_en: document.getElementById('itemNameEn').value.trim(),
+                name_ar: document.getElementById('itemNameAr').value.trim(),
+                name: document.getElementById('itemNameEn').value.trim(),
+                categoryId: document.getElementById('itemCategorySelect').value,
+                isSugarFree: document.getElementById('isSugarFree').checked,
+                badge: document.getElementById('itemBadge').value,
+                isAvailable: true,
+                isOrderable: true,
+                order: currentItemOrder,
+                icon: "☕",
+                prices: pricesMap,
+                createdAt: new Date()
+            };
+
+            const editingId = editingIdInput.value;
+
+            try {
+                if (editingId !== "") {
+                    // وضع التعديل الحقيقي المصلح تماماً
+                    const docRef = doc(db, "cafes", "ace", "items", editingId);
+                    await updateDoc(docRef, itemData);
+                    alert("Item Updated Successfully! ✏️");
+                    editingIdInput.value = "";
+                    saveBtn.innerText = "Save Item";
+                    formTitle.innerHTML = `<i class="fas fa-plus-circle"></i> Add New Menu Item`;
+                } else {
+                    // وضع صنف جديد، يأخذ ترتيب أعلى ليركب أول واحد فوق
+                    const maxItemOrder = globalItems.length > 0 ? Math.max(...globalItems.map(i => i.order || 0)) : 0;
+                    itemData.order = maxItemOrder + 1;
+                    await addDoc(itemsCollection, itemData);
+                    alert("Item Added Successfully! 🎉");
+                }
+                productForm.reset();
+                document.getElementById('itemOrder').value = 0;
+            } catch (error) {
+                console.error(error);
+                alert("Something went wrong!");
+            }
+        });
+
+        // دوال نقل العناصر للتحكم التنازلي بالأسهم
+        window.moveItemUp = async (index) => {
+            if (index === 0) return;
+            const currentItem = globalItems[index];
+            const upperItem = globalItems[index - 1];
+
+            const tempOrder = currentItem.order || 0;
+            await updateDoc(doc(db, "cafes", "ace", "items", currentItem.id), { order: upperItem.order || 0 });
+            await updateDoc(doc(db, "cafes", "ace", "items", upperItem.id), { order: tempOrder });
+        };
+
+        window.moveItemDown = async (index) => {
+            if (index === globalItems.length - 1) return;
+            const currentItem = globalItems[index];
+            const lowerItem = globalItems[index + 1];
+
+            const tempOrder = currentItem.order || 0;
+            await updateDoc(doc(db, "cafes", "ace", "items", currentItem.id), { order: lowerItem.order || 0 });
+            await updateDoc(doc(db, "cafes", "ace", "items", lowerItem.id), { order: tempOrder });
+        };
+
+        window.deleteItem = async (id) => {
+            if (confirm("Are you sure?")) {
+                await deleteDoc(doc(db, "cafes", "ace", "items", id));
+            }
+        };
+
+        window.editItem = (id, nameEn, nameAr, price, categoryId, isSugarFree, badge, order) => {
+            editingIdInput.value = id;
+            document.getElementById('itemNameEn').value = nameEn;
+            document.getElementById('itemNameAr').value = nameAr;
+
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('priceSmall').value = '';
+            document.getElementById('priceMedium').value = '';
+            document.getElementById('priceLarge').value = '';
+
+            const liveItem = globalItems.find(i => i.id === id);
+            if (liveItem && liveItem.prices) {
+                if (liveItem.prices.s) document.getElementById('priceSmall').value = liveItem.prices.s;
+                if (liveItem.prices.m) document.getElementById('priceMedium').value = liveItem.prices.m;
+                if (liveItem.prices.l) document.getElementById('priceLarge').value = liveItem.prices.l;
+                if (liveItem.prices.price) document.getElementById('itemPrice').value = liveItem.prices.price;
+            }
+
+            document.getElementById('itemCategorySelect').value = categoryId;
+            document.getElementById('isSugarFree').checked = isSugarFree;
+            document.getElementById('itemBadge').value = badge;
+            document.getElementById('itemOrder').value = order || 0;
+
+            saveBtn.innerText = "Update Item";
+            formTitle.innerHTML = `<i class="fas fa-edit"></i> Edit Item`;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+    </script>
+
+    <script>
+        let dashLang = 'en';
+        function toggleDashboardLang() {
+            dashLang = dashLang === 'en' ? 'ar' : 'en';
+            const htmlTag = document.getElementById('htmlTag');
+            const langBtn = document.getElementById('langBtn');
+            htmlTag.setAttribute('lang', dashLang);
+            htmlTag.setAttribute('dir', dashLang === 'ar' ? 'rtl' : 'ltr');
+            langBtn.innerText = dashLang === 'en' ? 'العربية' : 'English';
+        }
+    </script>
+</body>
+
+</html>
